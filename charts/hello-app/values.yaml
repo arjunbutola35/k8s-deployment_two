@@ -35,3 +35,11 @@ podDisruptionBudget:
   enabled: true
   minAvailable: 1
 
+  # --- NEW SECTIONS ADDED BELOW ---
+aws:
+  region: ap-south-1 # Change if your EC2 is in a different region
+  secretName: prod/hello-app
+
+config:
+  APP_ENV: "production"
+  WELCOME_BANNER: "Loaded from ConfigMap + AWS Secrets Manager!"

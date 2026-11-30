@@ -1,25 +1,10 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ include "hello-app.fullname" . }}-html
+  name: {{ include "hello-app.fullname" . }}-config
   labels:
     {{- include "hello-app.labels" . | nindent 4 }}
 data:
-  index.html: |
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <title>Hello K8s</title>
-      <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #0f172a; color: #38bdf8; }
-        .card { padding: 2rem 3rem; border: 1px solid #334155; border-radius: 12px; background: #1e293b; text-align: center; }
-      </style>
-    </head>
-    <body>
-      <div class="card">
-        <h1>{{ .Values.message }}</h1>
-        <p>Served securely by a non-root container</p>
-      </div>
-    </body>
-    </html>
+  APP_ENV: {{ .Values.config.APP_ENV | quote }}
+  WELCOME_BANNER: {{ .Values.config.WELCOME_BANNER | quote }}
 
