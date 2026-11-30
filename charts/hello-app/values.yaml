@@ -5,7 +5,7 @@ image:
   tag: "1.27.3-alpine"
   pullPolicy: IfNotPresent
 
-message: "Hi! Hello from Production-Grade Kubernetes via ArgoCD 🚀"
+message: "2 Hi! Hello from Production-Grade Kubernetes via ArgoCD 🚀"
 
 service:
   type: ClusterIP
