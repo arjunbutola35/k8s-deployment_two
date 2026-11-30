@@ -48,12 +48,12 @@ spec:
             periodSeconds: 5
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          volumeMounts:
-            - name: html-volume
-              mountPath: /usr/share/nginx/html/index.html
-              subPath: index.html
-      volumes:
-        - name: html-volume
-          configMap:
-            name: {{ include "hello-app.fullname" . }}-html
+          #volumeMounts:
+           # - name: html-volume
+           #   mountPath: /usr/share/nginx/html/index.html
+           #   subPath: index.html
+   #   volumes:
+    #    - name: html-volume
+    #      configMap:
+    #        name: {{ include "hello-app.fullname" . }}-html
 

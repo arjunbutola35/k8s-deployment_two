@@ -1,0 +1,78 @@
+name: Build Image & Update Helm Chart
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'charts/hello-app/**'
+      - '.github/workflows/build-and-update.yaml'
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  build-push-and-update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 1. Authenticate to GitHub Container Registry (ghcr.io)
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 2. Generate short commit SHA tag (e.g., sha-a1b2c3d)
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,prefix=sha-
+
+      # 3. Build & Push Docker image with GitHub Actions cache
+      - name: Build and push Docker image
+        id: build-and-push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./app
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # 4. Update image repository & tag in values.yaml using yq
+      - name: Update Helm values.yaml
+        run: |
+          IMAGE_REPO=$(echo "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')
+          NEW_TAG="sha-${GITHUB_SHA::7}"
+
+          yq -i ".image.repository = \"${IMAGE_REPO}\"" charts/hello-app/values.yaml
+          yq -i ".image.tag = \"${NEW_TAG}\"" charts/hello-app/values.yaml
+
+      # 5. Validate the updated Helm chart before committing
+      - name: Lint & Validate Helm Chart
+        uses: azure/setup-helm@v4
+      - run: |
+          helm lint charts/hello-app --strict
+          helm template hello-app charts/hello-app > /dev/null
+
+      # 6. Commit updated values.yaml back to GitHub (triggers ArgoCD)
+      - name: Commit updated image tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@://github.com"
+          git add charts/hello-app/values.yaml
+          git diff --staged --quiet || git commit -m "chore(release): update image tag to sha-${GITHUB_SHA::7} [skip ci]"
+          git push
+
