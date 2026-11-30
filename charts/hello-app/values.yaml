@@ -1,22 +1,17 @@
 replicaCount: 2
-
 image:
-  repository: nginxinc/nginx-unprivileged
-  tag: "1.27.3-alpine"
+  repository: ghcr.io/arjunbutola35/k8s-deployment_two
+  tag: "sha-7c53ddd"
   pullPolicy: IfNotPresent
-
-message: "2 Hi! Hello from Production-Grade Kubernetes via ArgoCD 🚀"
-
+message: "2 Hi! Hello from Production-Grade Kubernetes via ArgoCD \U0001F680"
 service:
   type: ClusterIP
   port: 80
   targetPort: 8080
-
 ingress:
   enabled: true
   className: nginx
   host: hello.local
-
 resources:
   requests:
     cpu: 50m
@@ -24,14 +19,11 @@ resources:
   limits:
     cpu: 200m
     memory: 128Mi
-
 autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 4
   targetCPUUtilizationPercentage: 80
-
 podDisruptionBudget:
   enabled: true
   minAvailable: 1
-
