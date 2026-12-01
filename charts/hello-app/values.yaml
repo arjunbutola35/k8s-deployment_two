@@ -1,7 +1,7 @@
 replicaCount: 2
 image:
   repository: ghcr.io/arjunbutola35/k8s-deployment_two
-  tag: "sha-7c53ddd"
+  tag: "sha-ce4bf53"
   pullPolicy: IfNotPresent
 message: "2 Hi! Hello from Production-Grade Kubernetes via ArgoCD \U0001F680"
 service:
@@ -27,12 +27,10 @@ autoscaling:
 podDisruptionBudget:
   enabled: true
   minAvailable: 1
-
   # --- NEW SECTIONS ADDED BELOW ---
 aws:
   region: ap-south-1 # Change if your EC2 is in a different region
   secretName: prod/hello-app
-
 config:
   APP_ENV: "production"
   WELCOME_BANNER: "Loaded from ConfigMap + AWS Secrets Manager!"
