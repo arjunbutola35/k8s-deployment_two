@@ -1,7 +1,7 @@
 replicaCount: 2
 image:
   repository: ghcr.io/arjunbutola35/k8s-deployment_two
-  tag: "sha-ce4bf53"
+  tag: "sha-1b88ed2"
   pullPolicy: IfNotPresent
 message: "2 Hi! Hello from Production-Grade Kubernetes via ArgoCD \U0001F680"
 service:
